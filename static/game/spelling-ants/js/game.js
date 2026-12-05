@@ -7,7 +7,7 @@
   const KID_FONT = '"Chalkboard SE", "Comic Sans MS", "Marker Felt", "Trebuchet MS", sans-serif';
 
   // ---------------- saved data ----------------
-  const store = Object.assign({ coins: 0, done: {}, custom: [], samples: [], ratio: 1.15, snacks: [], decks: {}, lastSentence: {} }, safeLoad());
+  const store = Object.assign({ coins: 0, done: {}, custom: [], samples: [], ratio: 1.15, snacks: [], decks: {}, lastSentence: {}, reader: 'google' }, safeLoad());
   function safeLoad() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* storage full or blocked */ } }
 
@@ -293,12 +293,14 @@
 
   function resetReading(b) {
     clearTimeout(b.readT);
+    b.readSeq = (b.readSeq || 0) + 1; b.pending = false;
     b.reading = null; b.options = null; b.choice = null; b.dirty = false;
     hideTag(b);
   }
 
   function boxStarted(b) {
     clearTimeout(b.readT);
+    b.readSeq = (b.readSeq || 0) + 1; b.pending = false;
     b.reading = null; b.options = null; b.choice = null; b.dirty = true;
     hideTag(b);
     // she moved on: read any other box that is still waiting
@@ -314,26 +316,78 @@
 
   // Close guesses come only from what her drawing looks like: the correct
   // letter is never added, so the choices do not give the answer away.
-  function readBox(b) {
+  async function readBox(b) {
     clearTimeout(b.readT);
     b.dirty = false;
+    const seq = b.readSeq = (b.readSeq || 0) + 1;
     if (b.locked || !b.hasInk()) { resetReading(b); renderReading(); return; }
     const res = rec.classify(b.strokes);
     b.results = res;
     const best = res[0];
-    // how close a second guess must be before we ask: Easy 1.15, Normal 1.10, Strict 1.05
-    const near = 1.05 + Math.max(0, store.ratio - 1.0) * 0.3;
-    const close = res.filter(r => r.dist <= best.dist * near).slice(0, 3).map(r => r.letter);
+    let close;
+    b.google = null;
+    if (store.reader === 'google') {
+      b.pending = true;
+      renderReading();
+      const g = await googleLetters(b.strokes, b.w, b.h);
+      if (seq !== b.readSeq) return; // she kept writing; a newer read takes over
+      b.pending = false;
+      b.google = g;
+      if (g && g.length) {
+        // Google decides; ask only if the built-in reader disagrees and Google
+        // itself also thought the built-in's guess was plausible.
+        close = (g[0] !== best.letter && g.slice(1, 3).includes(best.letter)) ? [g[0], best.letter] : [g[0]];
+      }
+    }
+    if (!close) {
+      // built-in reader (also the fallback when offline):
+      // how close a second guess must be before we ask: Easy 1.15, Normal 1.10, Strict 1.05
+      const near = 1.05 + Math.max(0, store.ratio - 1.0) * 0.3;
+      close = res.filter(r => r.dist <= best.dist * near).slice(0, 3).map(r => r.letter);
+    }
     if (close.length > 1) {
       b.reading = null;
       b.options = close;
       showTag(b);
     } else {
-      b.reading = best.letter;
+      b.reading = close[0];
       b.options = null;
       hideTag(b);
     }
     renderReading();
+  }
+
+  // Google handwriting recognition (the service behind Google's handwriting
+  // keyboard). Unofficial: if it fails or we are offline, returns null and the
+  // built-in reader is used instead. Each letter is sent on its own, so there
+  // is no word autocorrect.
+  const GOOGLE_URL = 'https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8';
+  const LOOKALIKE = { I: 'l', '|': 'l', '1': 'l', '0': 'o', O: 'o' };
+  async function googleLetters(strokes, w, h) {
+    const W = 300, H = Math.round(300 * (h || 1.25 * w) / (w || 1));
+    const ink = strokes.map(s => [s.map(p => Math.round(p[0] * W)), s.map(p => Math.round(p[1] * W)), s.map((_, i) => i * 12)]);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    try {
+      const r = await fetch(GOOGLE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ options: 'enable_pre_space', requests: [{ writing_guide: { writing_area_width: W, writing_area_height: H }, ink, language: 'en', max_num_results: 10, max_completions: 0 }] }),
+        signal: ctrl.signal,
+      });
+      const j = await r.json();
+      if (j[0] !== 'SUCCESS') return null;
+      const out = [];
+      for (const c of (j[1] && j[1][0] && j[1][0][1]) || []) {
+        const l = LOOKALIKE[c] || (/^[a-zA-Z]$/.test(c) ? c.toLowerCase() : null);
+        if (l && !out.includes(l)) out.push(l);
+      }
+      return out;
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   function showTag(b) {
@@ -371,7 +425,7 @@
       if (b.locked) return `<span class="ok">${b.expected}</span>`;
       if (!b.hasInk()) return '<span class="empty">_</span>';
       if (b.options) return '<span class="unsure">?</span>';
-      if (b.dirty || !b.reading) return '<span class="empty">·</span>';
+      if (b.dirty || b.pending || !b.reading) return '<span class="empty">·</span>';
       return `<span>${b.reading}</span>`;
     }).join('');
   }
@@ -390,7 +444,10 @@
       return;
     }
     // read anything not read yet; unsure letters need her to pick first
-    open.forEach(b => { if (b.dirty || (!b.reading && !b.options)) readBox(b); });
+    game.busy = true;
+    await Promise.all(open.filter(b => b.dirty || b.pending || (!b.reading && !b.options)).map(readBox));
+    game.busy = false;
+    if (open.some(b => b.dirty || b.pending)) return; // she started writing again
     const unsure = open.filter(b => b.options);
     if (unsure.length) {
       unsure.forEach(b => { if (b.tagEl) { b.tagEl.classList.remove('nudge'); void b.tagEl.offsetWidth; b.tagEl.classList.add('nudge'); } });
@@ -444,7 +501,7 @@
     const word = currentWord()[0];
     for (const { b, best, ok } of results) {
       const entry = {
-        t: Date.now(), word, expected: b.expected, best, ok, choice: b.choice || null,
+        t: Date.now(), word, expected: b.expected, best, ok, choice: b.choice || null, reader: store.reader, google: b.google || null,
         top: (b.results || []).slice(0, 4).map(x => [x.letter, Math.round(x.dist * 100) / 100]),
         strokes: roundStrokes(b.strokes),
       };
@@ -563,9 +620,15 @@
     show('teach');
     if (!teach.box) {
       teach.box = new WriteBox({
-        onStroke: b => {
+        onStroke: async b => {
           const res = rec.classify(b.strokes);
-          if (res.length) $('#iSee').innerHTML = `I think that's: <b>${res[0].letter}</b>`;
+          if (!res.length) return;
+          const seq = b.teachSeq = (b.teachSeq || 0) + 1;
+          const local = res[0].letter;
+          $('#iSee').innerHTML = `Built-in thinks: <b>${local}</b> · Google thinks: <b>…</b>`;
+          const g = await googleLetters(b.strokes, b.w, b.h);
+          if (seq !== b.teachSeq) return;
+          $('#iSee').innerHTML = `Built-in thinks: <b>${local}</b> · Google thinks: <b>${g && g.length ? g[0] : '(offline)'}</b>`;
         },
       });
       $('#teachBoxWrap').appendChild(teach.box.el);
@@ -600,6 +663,7 @@
     $('#customWords').value = store.custom.map(([w, s]) => s ? `${w} | ${s}` : w).join('\n');
     $('#savedMsg').textContent = '';
     $$('#pickiness button').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.v - store.ratio) < 0.01));
+    $$('#readerSel button').forEach(b => b.classList.toggle('on', b.dataset.v === store.reader));
     renderSnacks();
     const sel = $('#voiceSel');
     sel.innerHTML = '';
@@ -702,6 +766,10 @@
   $$('#pickiness button').forEach(b => b.onclick = () => {
     store.ratio = +b.dataset.v; save();
     $$('#pickiness button').forEach(x => x.classList.toggle('on', x === b));
+  });
+  $$('#readerSel button').forEach(b => b.onclick = () => {
+    store.reader = b.dataset.v; save();
+    $$('#readerSel button').forEach(x => x.classList.toggle('on', x === b));
   });
   $('#voiceSel').onchange = e => FX.setVoice(e.target.value);
   $('#voiceTest').onclick = () => FX.say('Spell the word: friend. My best friend sits next to me.');

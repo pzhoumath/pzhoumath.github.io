@@ -151,6 +151,34 @@
   .check-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #2a8a4f; }
   .check-btn.next { background: #f3a531; box-shadow: 0 7px 0 #c47e12; }
   .hint-btn { background: #fff4c7; border: 3px solid #f0d77a; box-shadow: 0 5px 0 #e0c25a; border-radius: 22px; font-size: 24px; padding: 12px 20px; }
+  .box-wrap { position: relative; }
+  .pick-tag {
+    position: absolute; left: 50%; top: -10px; transform: translate(-50%, -100%);
+    background: #fff; border: 3px solid #f3a531; border-radius: 18px; padding: 6px 8px;
+    display: flex; align-items: center; gap: 6px; z-index: 20; white-space: nowrap;
+    box-shadow: 0 5px 0 rgba(0,0,0,.12); animation: tagIn .25s ease-out;
+  }
+  .pick-tag::after {
+    content: ""; position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%);
+    border: 9px solid transparent; border-top-color: #f3a531;
+  }
+  .pick-tag .q { font-size: 16px; color: var(--muted); }
+  .pick-tag button {
+    width: 46px; height: 50px; border-radius: 12px; font-size: 32px; line-height: 1;
+    background: #fff6dd; border: 2px solid #f0d77a; box-shadow: 0 3px 0 #e0c25a;
+  }
+  .pick-tag button:active { transform: translateY(2px); box-shadow: 0 1px 0 #e0c25a; }
+  .pick-tag.nudge { animation: nudge .5s; }
+  @keyframes tagIn { from { transform: translate(-50%, -80%) scale(.6); opacity: 0; } }
+  @keyframes nudge { 25% { transform: translate(-50%, -100%) scale(1.15); } 50% { transform: translate(-50%, -100%) rotate(-5deg); } 75% { transform: translate(-50%, -100%) rotate(5deg); } }
+  .reading {
+    display: flex; align-items: center; gap: 6px; background: #fff; border: 3px solid #e8d9b5; border-radius: 22px;
+    padding: 8px 16px; font-size: 32px; letter-spacing: 1px; box-shadow: 0 5px 0 #d9c9a3;
+  }
+  .reading .eye { font-size: 26px; margin-right: 4px; }
+  .reading .ok { color: var(--green); }
+  .reading .unsure { color: #f3a531; font-weight: bold; }
+  .reading .empty { color: #c9bfa8; }
   .answer-word { font-size: 40px; color: var(--green); min-height: 50px; letter-spacing: 4px; }
 
   /* ---------- teach ---------- */
@@ -272,6 +300,7 @@
     <div class="boxes" id="boxes"></div>
     <div class="action-row">
       <button class="hint-btn" id="hintBtn" style="display:none">💡 Hint</button>
+      <div class="reading" id="reading" style="display:none"></div>
       <button class="check-btn" id="checkBtn">Check ✓</button>
     </div>
   </div>
@@ -319,7 +348,7 @@
     <div class="row seg" id="pickiness">
       <button data-v="1.35">Easy</button><button data-v="1.15">Normal</button><button data-v="1.0">Strict</button>
     </div>
-    <small>If correct letters get carried away by ants, choose Easy, or use “Teach me my letters” on the home screen.</small>
+    <small>When the game is not sure what she wrote, it asks “Is it…?” and she taps the letter she meant. <b>Easy</b> asks more often, so fewer correct letters get carried away. <b>Strict</b> asks less. “Teach me my letters” on the home screen also helps.</small>
 
     <h2>🔊 Voice</h2>
     <div class="row"><select id="voiceSel" style="font-size:16px;padding:8px;border-radius:10px;max-width:100%"></select><button id="voiceTest">Test</button></div>
@@ -347,10 +376,10 @@
 
 <div id="fx"></div>
 
-<script src="js/recognizer.js?v=5"></script>
-<script src="js/templates.js?v=5"></script>
-<script src="js/words.js?v=5"></script>
-<script src="js/fx.js?v=5"></script>
-<script src="js/game.js?v=5"></script>
+<script src="js/recognizer.js?v=7"></script>
+<script src="js/templates.js?v=7"></script>
+<script src="js/words.js?v=7"></script>
+<script src="js/fx.js?v=7"></script>
+<script src="js/game.js?v=7"></script>
 </body>
 </html>

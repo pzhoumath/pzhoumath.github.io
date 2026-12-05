@@ -72,6 +72,7 @@
         cur = [pos(e)];
         this.strokes.push(cur);
         this.redraw();
+        if (this.opts.onStart) this.opts.onStart(this);
       });
       c.addEventListener('pointermove', e => {
         if (e.pointerId !== activePointer || !cur) return;
@@ -238,22 +239,28 @@
     const wrap = $('#boxes');
     wrap.innerHTML = '';
     game.boxes = word.split('').map((ch, i) => {
-      const b = new WriteBox();
+      const b = new WriteBox({ onStart: boxStarted, onStroke: boxStroked });
       b.expected = ch;
+      b.reading = null;   // what the game thinks she wrote
+      b.options = null;   // several close guesses: ask her to pick
+      b.choice = null;    // the letter she tapped
+      b.dirty = false;    // new ink not yet read
       const bw = document.createElement('div');
       bw.className = 'box-wrap';
       bw.appendChild(b.el);
+      b.wrapEl = bw;
       const er = document.createElement('button');
       er.className = 'erase';
       er.textContent = '✕';
       er.setAttribute('aria-label', 'erase letter');
-      er.onclick = () => { if (!b.locked) b.clear(); };
+      er.onclick = () => { if (!b.locked) { b.clear(); resetReading(b); renderReading(); } };
       b.eraseBtn = er;
       bw.appendChild(er);
       wrap.appendChild(bw);
       return b;
     });
     layoutBoxes();
+    renderReading();
     renderProgress();
     setTimeout(() => sayWordAndSentence(), 350);
   }
@@ -279,6 +286,96 @@
     talking($('#sayBtn'), FX.say(parts));
   }
 
+  // ---------------- reading her letters as she writes ----------------
+  // A letter is read once she pauses, or when she moves on to another box,
+  // so a half-written letter (a "t" before its crossbar) is not judged.
+  const READ_DELAY = 800;
+
+  function resetReading(b) {
+    clearTimeout(b.readT);
+    b.reading = null; b.options = null; b.choice = null; b.dirty = false;
+    hideTag(b);
+  }
+
+  function boxStarted(b) {
+    clearTimeout(b.readT);
+    b.reading = null; b.options = null; b.choice = null; b.dirty = true;
+    hideTag(b);
+    // she moved on: read any other box that is still waiting
+    for (const o of game.boxes) if (o !== b && o.dirty) readBox(o);
+    renderReading();
+  }
+
+  function boxStroked(b) {
+    b.dirty = true;
+    clearTimeout(b.readT);
+    b.readT = setTimeout(() => readBox(b), READ_DELAY);
+  }
+
+  // Close guesses come only from what her drawing looks like: the correct
+  // letter is never added, so the choices do not give the answer away.
+  function readBox(b) {
+    clearTimeout(b.readT);
+    b.dirty = false;
+    if (b.locked || !b.hasInk()) { resetReading(b); renderReading(); return; }
+    const res = rec.classify(b.strokes);
+    b.results = res;
+    const best = res[0];
+    // how close a second guess must be before we ask: Easy 1.15, Normal 1.10, Strict 1.05
+    const near = 1.05 + Math.max(0, store.ratio - 1.0) * 0.3;
+    const close = res.filter(r => r.dist <= best.dist * near).slice(0, 3).map(r => r.letter);
+    if (close.length > 1) {
+      b.reading = null;
+      b.options = close;
+      showTag(b);
+    } else {
+      b.reading = best.letter;
+      b.options = null;
+      hideTag(b);
+    }
+    renderReading();
+  }
+
+  function showTag(b) {
+    hideTag(b);
+    const tag = document.createElement('div');
+    tag.className = 'pick-tag';
+    tag.innerHTML = '<span class="q">Is it…</span>';
+    for (const l of b.options) {
+      const btn = document.createElement('button');
+      btn.textContent = l;
+      btn.onclick = e => {
+        e.stopPropagation();
+        b.choice = l; b.reading = l; b.options = null;
+        hideTag(b);
+        FX.sound.pop();
+        renderReading();
+      };
+      tag.appendChild(btn);
+    }
+    b.wrapEl.appendChild(tag);
+    b.tagEl = tag;
+    FX.sound.pop();
+  }
+
+  function hideTag(b) {
+    if (b.tagEl) { b.tagEl.remove(); b.tagEl = null; }
+  }
+
+  // The "I read: d a c k" pill next to Check.
+  function renderReading() {
+    const el = $('#reading');
+    if (game.solved || !game.boxes.some(b => b.hasInk())) { el.style.display = 'none'; return; }
+    el.style.display = '';
+    el.innerHTML = '<span class="eye">👀</span>' + game.boxes.map(b => {
+      if (b.locked) return `<span class="ok">${b.expected}</span>`;
+      if (!b.hasInk()) return '<span class="empty">_</span>';
+      if (b.options) return '<span class="unsure">?</span>';
+      if (b.dirty || !b.reading) return '<span class="empty">·</span>';
+      return `<span>${b.reading}</span>`;
+    }).join('');
+  }
+
   const praise = ['Great job!', 'Awesome!', 'You got it!', 'Super speller!', 'Wow, perfect!', 'Amazing!', 'Fantastic!', 'Nailed it!'];
   const retry = ['Try again!', 'Almost! Try again.', 'You can do it!', 'Give it another try!'];
 
@@ -292,23 +389,37 @@
       FX.toast('Write a letter in every box! ✏️');
       return;
     }
+    // read anything not read yet; unsure letters need her to pick first
+    open.forEach(b => { if (b.dirty || (!b.reading && !b.options)) readBox(b); });
+    const unsure = open.filter(b => b.options);
+    if (unsure.length) {
+      unsure.forEach(b => { if (b.tagEl) { b.tagEl.classList.remove('nudge'); void b.tagEl.offsetWidth; b.tagEl.classList.add('nudge'); } });
+      FX.toast('Tap the letter you meant 👆');
+      FX.say('Which letter did you write?');
+      return;
+    }
     game.busy = true;
-    const results = open.map(b => ({ b, r: rec.check(b.strokes, b.expected, { ratio: store.ratio }) }));
-    const wrong = results.filter(x => !x.r.ok);
+    // the check matches exactly what the "I read" pill shows
+    const results = open.map(b => ({ b, best: b.reading, ok: b.reading === b.expected }));
+    const wrong = results.filter(x => !x.ok);
     recordChecks(results);
-    results.filter(x => x.r.ok).forEach(({ b }) => {
+    results.filter(x => x.ok).forEach(({ b }) => {
+      hideTag(b);
       b.lock();
       b.eraseBtn.disabled = true;
       b.el.classList.add('locked-pop');
     });
+    renderReading();
 
     if (!wrong.length) { await solved(); return; }
 
     game.tries++;
     FX.sound.oops();
-    const anims = wrong.map(({ b, r }, i) => FX.wait(i * 250).then(() => {
-      const p = FX.wrongLetter(b.canvas, r.best);
+    const anims = wrong.map(({ b, best }, i) => FX.wait(i * 250).then(() => {
+      const p = FX.wrongLetter(b.canvas, best);
       b.clear(); // the letter now lives in the animation layer
+      resetReading(b);
+      renderReading();
       return p;
     }));
     // she may start rewriting while the ants are still walking away
@@ -331,14 +442,14 @@
   // checked letter to the Mac (if served by server.py) to help tune recognition.
   function recordChecks(results) {
     const word = currentWord()[0];
-    for (const { b, r } of results) {
+    for (const { b, best, ok } of results) {
       const entry = {
-        t: Date.now(), word, expected: b.expected, best: r.best, ok: r.ok, ratio: store.ratio,
-        top: r.results.slice(0, 4).map(x => [x.letter, Math.round(x.dist * 100) / 100]),
+        t: Date.now(), word, expected: b.expected, best, ok, choice: b.choice || null,
+        top: (b.results || []).slice(0, 4).map(x => [x.letter, Math.round(x.dist * 100) / 100]),
         strokes: roundStrokes(b.strokes),
       };
-      if (!r.ok) {
-        store.snacks.unshift({ t: entry.t, word, expected: b.expected, best: r.best, strokes: entry.strokes });
+      if (!ok) {
+        store.snacks.unshift({ t: entry.t, word, expected: b.expected, best, strokes: entry.strokes });
         store.snacks = store.snacks.slice(0, 40);
       }
       if (servedFromHomeMac()) {
@@ -348,8 +459,31 @@
     save();
   }
 
+  // When she picked a letter from the "Is it…" tag and it was right, keep that
+  // drawing as a sample of her handwriting (a few per letter, newest kept).
+  const AUTO_PER_LETTER = 5;
+  function learnFromChoices() {
+    let changed = false;
+    for (const b of game.boxes) {
+      if (!b.choice || b.choice !== b.expected) continue;
+      const sample = { letter: b.expected, strokes: roundStrokes(b.strokes), auto: true };
+      store.samples.push(sample);
+      addUserSample(sample);
+      const autos = store.samples.filter(s => s.auto && s.letter === b.expected);
+      if (autos.length > AUTO_PER_LETTER) {
+        store.samples.splice(store.samples.indexOf(autos[0]), 1);
+        rec.removeSource('user');
+        store.samples.forEach(addUserSample);
+      }
+      changed = true;
+    }
+    if (changed) save();
+  }
+
   async function solved() {
     game.solved = true;
+    learnFromChoices();
+    renderReading();
     const [word] = currentWord();
     $('#answerWord').textContent = word;
     $('#hintBtn').style.display = 'none';

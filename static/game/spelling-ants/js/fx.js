@@ -59,7 +59,7 @@
       const v = voices.find(v => v.name === chosenVoiceName);
       if (v) return v;
     }
-    const prefs = ['Samantha', 'Ava', 'Allison', 'Susan', 'Karen', 'Google US English', 'Microsoft Aria', 'Microsoft Jenny'];
+    const prefs = ['Google US English', 'Samantha', 'Ava', 'Allison', 'Susan', 'Karen', 'Microsoft Aria', 'Microsoft Jenny'];
     for (const p of prefs) {
       const v = voices.find(v => v.name.includes(p) && /en[-_]US/i.test(v.lang)) || voices.find(v => v.name.includes(p));
       if (v) return v;

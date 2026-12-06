@@ -1,5 +1,2 @@
-/public/
-/resources/
-/.hugo_build.lock
-/data/publications.json
 __pycache__/
+.DS_Store

@@ -17,7 +17,6 @@ exactly as they are in the repository.
 | `files/` | PDFs (research statement, ...) |
 | `code/index.html` | `/code/` (list of projects) |
 | `code/<name>/` | one folder per project, e.g. `/code/slmath/`, `/code/spelling-ants/` |
-| `c/`, `game/`, `kid/`, `music-room/` | redirect stubs from old URLs to `/code/...` |
 
 Every main page has the same header, nav and footer. To add a page, copy an
 existing one (e.g. `research/index.html`), change the `<title>` and the

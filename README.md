@@ -15,13 +15,15 @@ exactly as they are in the repository.
 | `css/main.css` | the site's one stylesheet |
 | `images/profile.jpg` | home page photo |
 | `files/` | PDFs (research statement, ...) |
-| `c/<name>` | hosted stand-alone pages, e.g. `/c/slmath.html`, `/c/paper/` |
-| `game/`, `kid/`, `music-room/` | other stand-alone pages |
+| `code/index.html` | `/code/` (list of projects) |
+| `code/<name>/` | one folder per project, e.g. `/code/slmath/`, `/code/spelling-ants/` |
+| `c/`, `game/`, `kid/`, `music-room/` | redirect stubs from old URLs to `/code/...` |
 
 Every main page has the same header, nav and footer. To add a page, copy an
 existing one (e.g. `research/index.html`), change the `<title>` and the
 `<article>` contents, and move `aria-current="page"` to the matching nav
-link. To host something new, drop it under `c/<name>`.
+link. To add a project, put it in `code/<name>/index.html` and add an entry
+to `code/index.html`.
 
 `.nojekyll` stops GitHub Pages from running Jekyll, so every file is
 served exactly as committed.

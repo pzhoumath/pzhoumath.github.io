@@ -313,6 +313,21 @@ hr {
   margin-right: 0.6rem;
 }
 
+/* Code index */
+
+.code-entry {
+  margin-bottom: 1.25rem;
+}
+
+.code-title {
+  font-weight: 700;
+}
+
+.code-desc {
+  color: var(--fg-muted);
+  font-size: 0.95rem;
+}
+
 /* KaTeX display equations: allow horizontal scroll on narrow screens
    instead of overflowing the page */
 

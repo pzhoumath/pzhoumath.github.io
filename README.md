@@ -16,7 +16,7 @@ exactly as they are in the repository.
 | `images/profile.jpg` | home page photo |
 | `files/` | PDFs (research statement, ...) |
 | `code/index.html` | `/code/` (list of projects) |
-| `code/<name>/` | one folder per project, e.g. `/code/slmath/`, `/code/spelling-ants/` |
+| `code/<name>/` | one folder per project, e.g. `/code/spelling-ants/` |
 
 Every main page has the same header, nav and footer. To add a page, copy an
 existing one (e.g. `research/index.html`), change the `<title>` and the

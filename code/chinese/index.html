@@ -39,7 +39,7 @@ details{margin-top:15px;border-top:1px solid var(--line);padding:12px 0}summary{
 <button class="next" id="next">下一步</button>
 </section>
 <details id="library"><summary>练习字表 · 家长也可以自定义</summary><div class="sets" id="sets"></div><label for="custom" class="small" style="margin:0">输入想练习的汉字，自动去重：</label><textarea id="custom" rows="2" placeholder="例如：春夏秋冬，山水花鸟"></textarea><button class="apply" id="apply">开始练习这些字</button><div class="letters" id="letters"></div></details>
-<p class="foot">v1.1 · 无需登录 · 练习进度保存在本机<br>笔画数据：<a href="https://github.com/chanind/hanzi-writer-data">Hanzi Writer Data</a> / <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a>（<a href="https://hanziwriter.org/license.html">授权说明</a>）</p>
+<p class="foot">v1.2 · 无需登录 · 练习进度保存在本机<br>笔画数据：<a href="https://github.com/chanind/hanzi-writer-data">Hanzi Writer Data</a> / <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a>（<a href="https://hanziwriter.org/license.html">授权说明</a>）</p>
 </main>
 <script>
 'use strict';
@@ -103,20 +103,84 @@ svg.addEventListener('pointerup',e=>{if(!active||e.pointerId!==active.id)return;
 svg.addEventListener('pointercancel',()=>{if(active){active=null;render()}});svg.addEventListener('lostpointercapture',()=>{if(active){active=null;render()}});
 let antFrame=0,antVersion=0,antTimer=0;
 function clearAnt(){antVersion++;cancelAnimationFrame(antFrame);clearTimeout(antTimer);$('ants').replaceChildren();$('antBubble').hidden=true}
+function makeAnt(parent,i){
+  const ant=node('g',{},parent),body=node('g',{},ant);
+  const dark='#573326',brown=i===0?'#ae5b3e':'#bf7048',warm=i===0?'#d68154':'#e29561';
+  const P=(d,attrs={},p=body)=>node('path',{d,fill:'none',stroke:dark,'stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round',...attrs},p);
+  const E=(cx,cy,rx,ry,fill,attrs={},p=body)=>node('ellipse',{cx,cy,rx,ry,fill,...attrs},p);
+  E(0,48,39,7,'#72523a',{opacity:.13});
+  // Two compact, independently swinging pairs of little feet.
+  const legs=[];
+  for(let j=0;j<4;j++){
+    const x=-22+j*13,leg=node('g',{},body);
+    P('M'+x+' 19 Q'+(x-3)+' 33 '+(x-7)+' 40 l8 0',{'stroke-width':6,stroke:j%2?'#70432d':dark},leg);
+    legs.push({leg,x});
+  }
+  // A round abdomen and tiny thorax, tucked under an oversized head.
+  E(-23,9,25,23,brown,{stroke:dark,'stroke-width':4});
+  E(-30,1,9,5,'#f5b687',{opacity:.55});
+  E(1,14,14,18,warm,{stroke:dark,'stroke-width':4});
+  // Antennae, with round ends.
+  P('M-3 -32 Q-15 -56 -23 -52',{'stroke-width':5});
+  P('M18 -35 Q32 -58 41 -49',{'stroke-width':5});
+  E(-23,-52,5,5,dark);E(41,-49,5,5,dark);
+  E(12,-9,32,30,warm,{stroke:dark,'stroke-width':4});
+  E(2,-23,10,5,'#ffd1a0',{opacity:.7});
+  // Large friendly eyes, rosy cheeks and a little smile.
+  E(5,-13,10,13,'#fffdf1');E(25,-14,10,13,'#fffdf1');
+  E(8,-12,5,7,'#3b2922');E(28,-13,5,7,'#3b2922');
+  E(9,-15,2,2,'#fff');E(29,-16,2,2,'#fff');
+  E(-7,3,6,3.6,'#e98479');E(34,2,5,3.5,'#e98479');
+  P('M9 5 Q17 15 25 5',{'stroke-width':3.5});
+  // Two short arms: raised while lifting the snack.
+  const arms=node('g',{},body);
+  const armA=P('M-2 17 Q-16 11 -12 -2',{'stroke-width':6},arms);
+  const armB=P('M15 19 Q34 15 37 5',{'stroke-width':6},arms);
+  return {ant,body,legs,armA,armB};
+}
 function antCarry(raw){
-clearAnt();const version=antVersion,g=$('ants'),bubble=$('antBubble');
-const p=raw.length===1?[raw[0],[raw[0][0]+1,raw[0][1]]]:raw;const x=p.reduce((s,q)=>s+q[0],0)/p.length,y=p.reduce((s,q)=>s+q[1],0)/p.length;
-let carried=node('g',{},g);line(carried,p,'#ba6745',39);
-const phrases=['真好吃！','开饭啦！','这笔我搬走啦！','今天有加餐！','谢谢小点心！','再写一笔吧！'];
-bubble.textContent=phrases[Math.floor(Math.random()*phrases.length)];bubble.hidden=false;
-const bugs=[];
-for(let i=0;i<3;i++){const ant=node('g',{},g),body=node('g',{transform:'scale(1.15)'},ant);
-for(let k=0;k<3;k++){let lx=-24+k*23;node('path',{d:'M'+lx+' -7 l-18 -24 -18 -5 M'+lx+' 7 l-18 24 -18 5',stroke:'#573928','stroke-width':5,'stroke-linecap':'round',fill:'none'},body)}
-node('ellipse',{cx:-29,cy:0,rx:24,ry:18,fill:'#8b4934',stroke:'#573928','stroke-width':3},body);node('ellipse',{cx:0,cy:0,rx:15,ry:13,fill:'#a8593d',stroke:'#573928','stroke-width':3},body);node('circle',{cx:23,cy:0,r:19,fill:'#9f5038',stroke:'#573928','stroke-width':3},body);node('path',{d:'M35 -10 Q49 -35 64 -29 M35 10 Q49 35 64 29',stroke:'#573928','stroke-width':4,fill:'none','stroke-linecap':'round'},body);node('circle',{cx:29,cy:-7,r:4,fill:'#fff'},body);node('circle',{cx:30,cy:-7,r:2,fill:'#352519'},body);bugs.push({ant,body})}
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){bugs.forEach(({ant},i)=>ant.setAttribute('transform','translate('+Math.max(75,Math.min(950,x+(i-1)*95))+' '+Math.max(90,Math.min(950,y+70))+')'));antTimer=setTimeout(clearAnt,700);return}
-const approach=420,carry=900,start=performance.now(),exit=Math.max(1150,1140-Math.min(...p.map(q=>q[0]))),anchorX=Math.max(80,Math.min(920,x)),anchorY=Math.max(100,Math.min(945,y+64));
-function frame(now){if(version!==antVersion)return;let t=now-start,a=Math.min(1,t/approach),b=Math.max(0,Math.min(1,(t-approach)/carry)),dx=exit*b,dy=-55*b;carried.setAttribute('transform','translate('+dx+' '+dy+')');bugs.forEach(({ant,body},i)=>{let target=anchorX+(i-1)*82,px=t<approach?1170+i*95+(target-1170-i*95)*a:target+dx,py=anchorY+dy+Math.sin(t/52+i)*7;ant.setAttribute('transform','translate('+px+' '+py+')');body.setAttribute('transform','scale('+(t<approach?-1.15:1.15)+' 1.15) rotate('+Math.sin(t/60+i)*6+')')});if(t<approach+carry)antFrame=requestAnimationFrame(frame);else clearAnt()}
-antFrame=requestAnimationFrame(frame)
+  clearAnt();const version=antVersion,g=$('ants'),bubble=$('antBubble');
+  const p=raw.length===1?[raw[0],[raw[0][0]+1,raw[0][1]]]:raw;
+  const x=p.reduce((sum,q)=>sum+q[0],0)/p.length,y=p.reduce((sum,q)=>sum+q[1],0)/p.length;
+  const bugs=[makeAnt(g,0),makeAnt(g,1)];
+  const carried=node('g',{},g);line(carried,p,'#ba6745',39);
+  // Keep the snack behind the ants' hands and heads.
+  g.insertBefore(carried,g.firstChild);
+  const phrases=['真好吃！','哇！小点心！','一二三，搬回家！','今天有加餐！','谢谢小点心！','嘿咻，嘿咻！'];
+  bubble.textContent=phrases[Math.floor(Math.random()*phrases.length)];
+  const anchorX=Math.max(100,Math.min(925,x)),anchorY=Math.max(85,Math.min(960,y+78));
+  const target=i=>anchorX+(i===0?45:-80);
+  function pose(b,i,px,py,dir,walking,lifting,t){
+    const phase=t/135+i*1.4;
+    b.ant.setAttribute('transform','translate('+px+' '+py+')');
+    b.body.setAttribute('transform','scale('+(dir*1.25)+' 1.25) rotate('+(walking?Math.sin(phase)*3:0)+')');
+    b.legs.forEach(({leg,x},j)=>leg.setAttribute('transform','rotate('+(walking?Math.sin(phase+j*Math.PI)*17:0)+' '+x+' 19)'));
+    b.armA.setAttribute('d',lifting?'M-2 17 Q-27 -4 -18 -34':'M-2 17 Q-16 11 -12 -2');
+    b.armB.setAttribute('d',lifting?'M15 19 Q42 1 31 -30':'M15 19 Q34 15 37 5');
+  }
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    bugs.forEach((b,i)=>pose(b,i,target(i),anchorY,1,false,true,0));
+    bubble.hidden=false;antTimer=setTimeout(clearAnt,1500);return;
+  }
+  const approach=1100,pickup=650,carry=1950,start=performance.now();
+  const exit=Math.max(1100,1170-Math.min(...p.map(q=>q[0])));
+  const ease=t=>t*t*(3-2*t);
+  function frame(now){
+    if(version!==antVersion)return;
+    const t=now-start,a=ease(Math.min(1,t/approach)),u=Math.max(0,Math.min(1,(t-approach-pickup)/carry));
+    const lifting=t>=approach,walking=t<approach||t>approach+pickup;
+    const lift=ease(Math.max(0,Math.min(1,(t-approach)/400)))*22;
+    const dx=exit*u,dy=-lift+(u>0?Math.sin(u*Math.PI*8)*4:0);
+    carried.setAttribute('transform','translate('+dx+' '+dy+')');
+    bubble.hidden=t<approach||u>.88;
+    bugs.forEach((b,i)=>{
+      const from=1180+i*135,tx=target(i),px=t<approach?from+(tx-from)*a:tx+dx;
+      const py=anchorY+(walking?Math.sin(t/135+i)*4:0);
+      pose(b,i,px,py,t<approach?-1:1,walking,lifting,t);
+    });
+    if(t<approach+pickup+carry)antFrame=requestAnimationFrame(frame);else clearAnt();
+  }
+  antFrame=requestAnimationFrame(frame);
 }
 function celebrate(){const s=$('spark');s.replaceChildren();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<12;i++){let el=document.createElement('i'),a=i*Math.PI/6;el.textContent=['✦','✿','★'][i%3];el.style.color=['#d8a94a','#77a86e','#d88161'][i%3];el.style.setProperty('--x',Math.cos(a)*135+'px');el.style.setProperty('--y',Math.sin(a)*135+'px');el.style.setProperty('--r',i*45+'deg');s.append(el)}setTimeout(()=>s.replaceChildren(),900)}
 function setList(chars,name){if(!chars.length){$('custom').setCustomValidity('请输入至少一个汉字');$('custom').reportValidity();return}$('custom').setCustomValidity('');list=chars;unit=name;index=0;$('library').open=false;load(0)}

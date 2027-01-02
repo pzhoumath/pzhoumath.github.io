@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mathematician and the Magic Powder — Peng Zhou</title>
+<meta name="description" content="A conversation between a mathematician and a curious child about knots, magic powder, LEGO bricks, and quantum groups.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../css/main.css">
+<style>
+.story {font-family: Georgia, "Times New Roman", serif; font-size: 1.15rem; line-height: 1.75;}
+.story h1 {font-size: clamp(2rem, 6vw, 2.8rem); letter-spacing: -.035em; margin-bottom: .6rem;}
+.story h2 {font-size: 1.55rem; margin-top: 2.7rem;}
+.story .subtitle {color: var(--fg-muted); font-style: italic; margin-bottom: 2.5rem;}
+.story .speaker {font-family: var(--font-sans); font-size: .87em; font-weight: 600;}
+.story .child .speaker {color: var(--accent);}
+.story figure {margin: 1.8rem auto; max-width: 520px;}
+.story svg {display:block; width: 100%; height:auto; color: var(--fg);}
+.story figcaption {font-family: var(--font-sans); font-size:.8rem; color:var(--fg-muted); text-align:center; margin-top:.5rem;}
+.story .formula {text-align:center; font-style:italic; margin:1.25rem 0;}
+.story table {border-collapse:collapse; width:100%; font-size:.9em; line-height:1.5;}
+.story th,.story td {padding:.55rem .6rem; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+.story .curtain {text-align:center; font-style:italic; margin:2.5rem 0;}
+.story .afterword {font-size:.95em;}
+</style>
+</head>
+<body>
+<header class="site-header">
+<a class="site-title" href="../">Peng Zhou</a>
+<nav class="site-nav"><a href="../">Home</a><a href="../research/">Research</a><a href="../publications/">Publications</a></nav>
+</header>
+<main><article class="page story">
+<h1>The Mathematician and the Magic Powder</h1>
+<p class="subtitle">A conversation between a mathematician and a curious child.</p>
+
+<p class="child"><span class="speaker">Child:</span> So, you're a mathematician. But don't we already know how to do math? What is there left for you to discover?</p>
+<p><span class="speaker">Mathematician:</span> Well, mathematics is about discovering patterns that make complicated things look easy. Imagine you've solved a hundred similar problems, and every time the answer is yes. When you get to the hundred and first problem, perhaps you should stop and wonder: why is the answer always yes? Is it always going to be yes?</p>
+<p>Mathematics is also about noticing that something happening here and something happening far, far away seem to follow a similar pattern. We try to understand what makes them the same, even though they look completely different.</p>
+<p class="child"><span class="speaker">Child:</span> So mathematicians are people who get suspicious when things happen too many times?</p>
+<p><span class="speaker">Mathematician:</span> In a way, yes! And the research I am doing now is about using algebra to capture topology.</p>
+<p class="child"><span class="speaker">Child:</span> You lost me already. What is topology?</p>
+
+<h2>Two pieces of string</h2>
+<p><span class="speaker">Mathematician:</span> Imagine I give you two pieces of string, each with its ends glued together. Sometimes the two loops are completely separate, and sometimes they are linked together, like two rings of a chain.</p>
+<figure>
+<svg viewBox="0 0 360 126" role="img" aria-label="Two separate loops beside a Hopf link, with alternating over and under crossings">
+<ellipse cx="43" cy="53" rx="26" ry="36" fill="none" stroke="#4789c9" stroke-width="6"/>
+<ellipse cx="116" cy="53" rx="26" ry="36" fill="none" stroke="#d97736" stroke-width="6"/>
+<circle cx="244" cy="53" r="38" fill="none" stroke="#4789c9" stroke-width="6"/>
+<circle cx="288" cy="53" r="38" fill="none" stroke="#d97736" stroke-width="6"/>
+<!-- At the upper crossing the blue loop passes over the orange loop. -->
+<path d="M257 17.29 A38 38 0 0 1 273 28.45" fill="none" stroke="var(--bg)" stroke-width="13"/>
+<path d="M257 17.29 A38 38 0 0 1 273 28.45" fill="none" stroke="#4789c9" stroke-width="6"/>
+<g fill="currentColor" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle"><text x="80" y="111">Two separate loops</text><text x="266" y="111">Two linked loops</text></g>
+</svg>
+</figure>
+<p>You can stretch them, bend them, make them bigger or smaller, but you're not allowed to cut them or pass one through the other. Can you separate the linked loops?</p>
+<p class="child"><span class="speaker">Child:</span> Of course not.</p>
+<p><span class="speaker">Mathematician:</span> How do you know?</p>
+<p class="child"><span class="speaker">Child:</span> Because they're linked!</p>
+<p><span class="speaker">Mathematician:</span> But how do you prove that no matter how cleverly someone moves the strings, they will never manage to separate them?</p>
+<p class="child"><span class="speaker">Child:</span> Hmm. That's a bit harder.</p>
+<p><span class="speaker">Mathematician:</span> Imagine stretching a soap film across one of the loops. Now count how many times the other string passes through the film. Choose a direction on each loop, and a corresponding positive side of the film. Every time the string passes through in the positive direction, add one; every time it passes through in the negative direction, subtract one.</p>
+<p>When you move the strings around, you might create new passages through the film, but they appear in pairs: one positive and one negative. They cancel each other.</p>
+<p>So the total number never changes. For the two linked rings, we get one, with a suitable choice of directions. For two separate rings, we get zero.</p>
+<p>And since one is not zero, we know that separating the linked rings is impossible.</p>
+<p class="child"><span class="speaker">Child:</span> Wait! You proved something about pieces of string by doing addition and subtraction?</p>
+<p><span class="speaker">Mathematician:</span> Exactly. That is an example of using algebra to capture topology.</p>
+
+<h2>The magic powder</h2>
+<p class="child"><span class="speaker">Child:</span> But haven't mathematicians already discovered this? What are you trying to discover?</p>
+<p><span class="speaker">Mathematician:</span> Well, one number is not enough to store all the information about a knot, just as I cannot describe everything about you by telling someone your age.</p>
+<p class="child"><span class="speaker">Child:</span> I'm eight. That doesn't even tell you my name!</p>
+<p><span class="speaker">Mathematician:</span> Precisely. So mathematicians have invented increasingly sophisticated ways of describing knots.</p>
+<p>Instead of a single number, we might use a polynomial, something like</p>
+<p class="formula">2x<sup>2</sup> + 5x + 3.</p>
+<p>Now we have several numbers, each containing some information about the knot.</p>
+<p>But there is another, rather different approach. Imagine you have a knotted golden necklace, and I give you some magic powder that is attracted to gold.</p>
+<p>This is a very special powder. Depending on how the necklace is knotted, the powder likes to arrange itself in different patterns.</p>
+<p class="child"><span class="speaker">Child:</span> Does it glow?</p>
+<p><span class="speaker">Mathematician:</span> It can glow if you like. It's magic powder, after all.</p>
+<p>The important thing is that there might be many different patterns in which the powder feels comfortable. We study all the possible comfortable arrangements.</p>
+<p>Mathematicians call the collection of these arrangements a <em>moduli space of solutions</em>.</p>
+<p class="child"><span class="speaker">Child:</span> So the powder knows something about the necklace?</p>
+<p><span class="speaker">Mathematician:</span> A surprising amount. By studying the world of possible arrangements of the powder, we can learn about the knottedness of the necklace that attracted it.</p>
+<p>Instead of studying the necklace directly, we study how something else responds to it.</p>
+<p class="child"><span class="speaker">Child:</span> That's a strange way of looking at things.</p>
+<p><span class="speaker">Mathematician:</span> It is. But strange ways of looking at things are often very useful in mathematics.</p>
+
+<h2>From photographs to movies</h2>
+<p><span class="speaker">Mathematician:</span> There is another problem with describing knots using only numbers. Suppose we change a knot, and its polynomial changes from</p>
+<p class="formula">2x<sup>2</sup> + 5x + 3</p>
+<p>to</p>
+<p class="formula">2x<sup>2</sup> − 2x + 5.</p>
+<p>We know something has changed, but we don't really know <em>how</em> it changed.</p>
+<p class="child"><span class="speaker">Child:</span> Can't you just subtract them?</p>
+<p><span class="speaker">Mathematician:</span> Good question! But imagine you are going home from school. You could take a detour to the library, or you could go to the playground, play some soccer, and then go home.</p>
+<figure><svg viewBox="0 0 330 170" role="img" aria-label="Two routes from school to home, one via the library and the other via the playground">
+<defs><marker id="blue-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#4789c9"/></marker><marker id="orange-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#d97736"/></marker></defs>
+<path d="M42 84 Q88 23 165 32 Q238 24 288 84" fill="none" stroke="#4789c9" stroke-width="2.5" marker-end="url(#blue-arrow)"/>
+<path d="M42 87 Q88 150 165 140 Q238 150 288 87" fill="none" stroke="#d97736" stroke-width="2.5" marker-end="url(#orange-arrow)"/>
+<g fill="var(--bg)" stroke="currentColor" stroke-opacity=".4"><circle cx="42" cy="85" r="19"/><circle cx="288" cy="85" r="19"/></g>
+<g text-anchor="middle" fill="currentColor" font-family="system-ui,sans-serif"><text x="42" y="91" font-size="18">🏫</text><text x="288" y="91" font-size="18">🏠</text><text x="165" y="25" font-size="19">📚</text><text x="165" y="53" font-size="12">Library</text><text x="165" y="136" font-size="19">⚽</text><text x="165" y="163" font-size="12">Playground</text><text x="42" y="117" font-size="12">School</text><text x="288" y="117" font-size="12">Home</text></g>
+</svg></figure>
+<p>Both journeys have the same starting point and the same ending point. But they are different journeys. Knowing where you started and where you ended doesn't tell me which route you took.</p>
+<p>We want our mathematics to remember something about the journey itself.</p>
+<p>One way of doing this is to replace numbers with mathematical spaces or other richer structures. Then, when a knot changes, we can try to describe a corresponding transformation of those structures.</p>
+<p class="child"><span class="speaker">Child:</span> Ah! So the numbers are like photographs, but you want a movie!</p>
+<p><span class="speaker">Mathematician:</span> That's a very nice way of putting it.</p>
+<p class="child"><span class="speaker">Child:</span> And when the necklace changes, the magic powder makes its own movie?</p>
+<p><span class="speaker">Mathematician:</span> That's the idea.</p>
+<p class="child"><span class="speaker">Child:</span> Can it always tell the difference between two different journeys?</p>
+<p><span class="speaker">Mathematician:</span> Not necessarily. But we hope it remembers much more than the photographs do.</p>
+<p class="child"><span class="speaker">Child:</span> And if I go from school to the library, and then from the library to home, can you put the two little movies together to get the whole movie?</p>
+<p><span class="speaker">Mathematician:</span> Now you're asking a very good mathematical question.</p>
+
+<h2>Making both sides happy</h2>
+<p class="child"><span class="speaker">Child:</span> So did you invent the magic powder?</p>
+<p><span class="speaker">Mathematician:</span> No. Other mathematicians and physicists had already developed ideas like that. What we discovered is a better way of understanding how the magic powder works.</p>
+<p>Our secret sauce is to stretch out a part of the necklace and imagine placing a sheet somewhere in the middle, dividing space into two halves.</p>
+<p>We ask: what could the magic powder look like on that sheet?</p>
+<p>Then we study the left half of the necklace and find a bunch of possible arrangements. We do the same thing for the right half.</p>
+<p>Finally, we take those choices that make both sides happy.</p>
+<p class="child"><span class="speaker">Child:</span> Like doing the left and right halves of a jigsaw puzzle separately, and then making sure the pieces along the edges fit together?</p>
+<p><span class="speaker">Mathematician:</span> Exactly.</p>
+<p>At first, this might seem like more work than solving the problem directly. But once we understand a particular piece, we can reuse that understanding whenever the same piece appears again.</p>
+<p class="child"><span class="speaker">Child:</span> So you could make a dictionary of all the basic pieces?</p>
+<p><span class="speaker">Mathematician:</span> That's what we would like to do.</p>
+<p class="child"><span class="speaker">Child:</span> But surely other mathematicians have thought of cutting things into pieces before?</p>
+<p><span class="speaker">Mathematician:</span> Yes, they have.</p>
+<p class="child"><span class="speaker">Child:</span> Then what did <em>you</em> discover?</p>
+
+<h2>Cutting the cuts</h2>
+<p><span class="speaker">Mathematician:</span> Other mathematicians know how to cut the knotted necklace into slices. Of course, we don't actually cut the necklace. We just imagine measuring things along a sheet that passes through it.</p>
+<p>On that sheet, we see a bunch of dots, one wherever the necklace pierces through.</p>
+<p>Our idea is not to stop there. We cut the sheet itself into smaller pieces. Some pieces have no dots, some have one dot, and so on.</p>
+<figure><svg viewBox="0 0 340 260" role="img" aria-label="Three strands pierce a cross-sectional sheet, which is then divided into smaller regions">
+<path d="M165 12 L199 27 L199 110 L165 95Z" fill="#8295b2" fill-opacity=".18" stroke="#8295b2" stroke-width="1.5"/>
+<path d="M20 35 C80 35 99 90 165 45 S260 20 320 35" stroke="#4789c9" stroke-width="4" fill="none"/>
+<path d="M20 60 C80 60 103 18 165 65 S260 100 320 60" stroke="#d97736" stroke-width="4" fill="none"/>
+<path d="M20 88 C85 88 120 100 165 85 S245 70 320 88" stroke="#45977c" stroke-width="4" fill="none"/>
+<path d="M165 12 L199 27 L199 110 L165 95Z" fill="#8295b2" fill-opacity=".10" stroke="#8295b2" stroke-width="1.5"/>
+<g fill="currentColor" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12"><text x="170" y="126">Take a slice</text><text x="170" y="253">Cut the slice into smaller pieces</text></g>
+<path d="M170 134 V149 M165 143 L170 149 L175 143" fill="none" stroke="currentColor" stroke-opacity=".6"/>
+<rect x="30" y="159" width="280" height="76" rx="9" fill="#8295b2" fill-opacity=".08" stroke="#8295b2" stroke-width="1.5"/>
+<circle cx="110" cy="197" r="6" fill="#4789c9"/><circle cx="170" cy="197" r="6" fill="#d97736"/><circle cx="230" cy="197" r="6" fill="#45977c"/>
+<path d="M80 159 V235 M140 159 V235 M200 159 V235 M260 159 V235" stroke="#8295b2" stroke-width="1.5" stroke-dasharray="4 3"/>
+</svg><figcaption>From a complicated necklace to elementary pieces of a surface.</figcaption></figure>
+<p>We reduce the problem to even more basic building blocks. Now we can really study these elementary pieces and learn how to put them together.</p>
+<p>Pretty much like building LEGO.</p>
+<p class="child"><span class="speaker">Child:</span> Oh! But when I build something with LEGO, every brick has little bumps on it that tell me how to connect it to other bricks.</p>
+<p class="child">What are the LEGO bumps in your mathematics?</p>
+<p><span class="speaker">Mathematician:</span> We have something similar! Our pieces have standardized strip-like ends. We use marked boundary regions called <em>stops</em> to organize how these pieces connect.</p>
+<p>We can glue two pieces together along their compatible ends.</p>
+<figure><svg viewBox="0 0 340 155" role="img" aria-label="Two surface pieces with matching purple strip-like ends that can be glued">
+<path d="M20 40 Q60 15 110 40 L145 40 L145 115 L110 115 Q60 140 20 115Z" stroke="#4789c9" stroke-width="1.8" fill="#4789c9" fill-opacity=".11"/>
+<rect x="110" y="40" width="35" height="75" fill="#8b80bd" fill-opacity=".3" stroke="#8b80bd" stroke-dasharray="4 3"/>
+<path d="M195 40 L230 40 Q280 15 320 40 L320 115 Q280 140 230 115 L195 115Z" stroke="#d97736" stroke-width="1.8" fill="#d97736" fill-opacity=".11"/>
+<rect x="195" y="40" width="35" height="75" fill="#8b80bd" fill-opacity=".3" stroke="#8b80bd" stroke-dasharray="4 3"/>
+<circle cx="65" cy="77" r="5" fill="#4789c9"/><circle cx="275" cy="77" r="5" fill="#d97736"/>
+<path d="M151 77 H189 M156 72 L151 77 L156 82 M184 72 L189 77 L184 82" stroke="currentColor" stroke-width="1.5" fill="none"/>
+<text x="170" y="18" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="currentColor">Compatible ends</text>
+</svg><figcaption>Two pieces communicate through a common strip.</figcaption></figure>
+<p class="child"><span class="speaker">Child:</span> But is the strip just an empty piece that connects everything?</p>
+<p><span class="speaker">Mathematician:</span> Ah, no! And this is where things get really interesting.</p>
+
+<h2>The mathematics of the LEGO bumps</h2>
+<p><span class="speaker">Mathematician:</span> The strip itself turns out to be of fundamental importance. It allows the different pieces to talk to each other. Whatever happens in one piece can interact with what happens in another piece through this common strip.</p>
+<p>The strip is the mediator.</p>
+<p>And when we study the mathematics associated with this seemingly innocent strip, something remarkable emerges. We find a very sophisticated algebraic structure associated with what mathematicians call a quantum group.</p>
+<p class="child"><span class="speaker">Child:</span> A quantum what?</p>
+<p><span class="speaker">Mathematician:</span> A quantum group. Mathematicians have studied these algebraic structures for decades. But what fascinates me is that we can discover them inside geometry. They appear as part of the machinery that allows geometric pieces to communicate.</p>
+<p>And once we know how that communication works, we can begin to understand how all the other pieces fit together.</p>
+<p class="child"><span class="speaker">Child:</span> So you started by studying necklaces, and ended up discovering the mathematics of LEGO bumps?</p>
+<p><span class="speaker">Mathematician:</span> Well… that's not a bad description of my research.</p>
+<p class="child"><span class="speaker">Child:</span> Can you use those same LEGO bumps to build things that aren't necklaces at all?</p>
+<p><span class="speaker">Mathematician:</span> That's exactly what I want to investigate next! You see, there are other algebraic structures called Hall algebras, and if we could construct similar geometric—</p>
+<p class="child"><span class="speaker">Child:</span> Dad.</p>
+<p><span class="speaker">Mathematician:</span> Yes?</p>
+<p class="child"><span class="speaker">Child:</span> It's bedtime.</p>
+<p><span class="speaker">Mathematician:</span> Oh. I got carried away again.</p>
+<p class="child"><span class="speaker">Child:</span> Can we play with the magic powder tomorrow?</p>
+<p><span class="speaker">Mathematician:</span> Of course.</p>
+<p class="curtain">The curtain falls.</p>
+<hr>
+<section class="afterword">
+<h2>A mathematical afterword</h2>
+<p>The conversation begins with the familiar problem of distinguishing knots, but gradually shifts attention from the objects themselves to the auxiliary structures, from structures to transformations, from transformations to composition, and finally to the algebra governing composition.</p>
+<table><thead><tr><th scope="col">In the child's world</th><th scope="col">In the mathematician's world</th></tr></thead><tbody>
+<tr><td>Linked necklaces</td><td>Knot and link topology</td></tr>
+<tr><td>Counting passages through soap film</td><td>Linking numbers</td></tr>
+<tr><td>Magic powder</td><td>Auxiliary geometric or physical theories</td></tr>
+<tr><td>Comfortable arrangements</td><td>Moduli spaces of solutions</td></tr>
+<tr><td>Photographs and movies</td><td>Invariants and functoriality</td></tr>
+<tr><td>Making both sides happy</td><td>Gluing and compatibility</td></tr>
+<tr><td>Cutting the cuts</td><td>Further localization</td></tr>
+<tr><td>LEGO bricks</td><td>Elementary categorical building blocks</td></tr>
+<tr><td>LEGO bumps</td><td>Boundary categories and stops</td></tr>
+<tr><td>The language between pieces</td><td>Categorified quantum groups</td></tr>
+</tbody></table>
+<p style="margin-top:1.5rem">The magic powder and movies are deliberately metaphors, rather than a literal description of a gauge-theoretic construction. A vanishing linking number also does not necessarily imply that two loops can be separated.</p>
+<p>But the deepest theme of the story is a research philosophy: <strong>geometry not only makes algebra visible; it also explains how algebraic structures arise, interact, and assemble into something larger.</strong></p>
+</section>
+<p class="back-link"><a href="../">← Back to homepage</a></p>
+</article></main>
+<footer class="site-footer"><p>© 2026 Peng Zhou · <a href="mailto:pzhou.math@gmail.com">pzhou.math@gmail.com</a></p></footer>
+</body>
+</html>
